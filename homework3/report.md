@@ -60,9 +60,7 @@ head(exp=-1) -> 回到head自己
 #include <cmath>
 using namespace std;
 
-/* ============================================================
-   1. ChainNode<T>：一個節點（資料 + 指向下一個節點的指標）
-   ============================================================ */
+
 template <class T> class Chain;
 template <class T> class ChainIterator;
 
@@ -72,24 +70,22 @@ class ChainNode
     friend class Chain<T>;
     friend class ChainIterator<T>;
 public:
-    ChainNode() : data(), link(nullptr) {}
-    ChainNode(const T& d) : data(d), link(nullptr) {}
-    ChainNode(const T& d, ChainNode<T>* l) : data(d), link(l) {}
+    ChainNode(){this->link=nullptr;}//建構子
+    ChainNode(const T&data){this->data=data;this->link=nullptr;}
+    ChainNode(const T&data,ChainNode<T>*link){this->data=data;this->link=link;}
 private:
     T data;
     ChainNode<T>* link;
 };
 
-/* ============================================================
-   2. Chain<T>：整條（直線）鏈結串列，記住 first 和 last
-   ============================================================ */
+
 template <class T>
 class Chain
 {
 public:
     typedef ChainIterator<T> iterator;
 
-    Chain() : first(nullptr), last(nullptr) {}
+    Chain(){first=nullptr;last=nullptr;}
     ~Chain()
     {
         while (first != nullptr)
@@ -127,9 +123,7 @@ void Chain<T>::InsertBack(const T& e)
     }
 }
 
-/* ============================================================
-   3. ChainIterator<T>：記住「目前走到哪個節點」
-   ============================================================ */
+
 template <class T>
 class ChainIterator
 {
@@ -150,10 +144,7 @@ typename Chain<T>::iterator Chain<T>::Begin() { return iterator(first); }
 template <class T>
 typename Chain<T>::iterator Chain<T>::End() { return iterator(nullptr); }
 
-/* ============================================================
-   4. Polynomial：環狀串列 + header node + available-space list
-   每個節點：coef（係數）、exp（指數）、link
-   ============================================================ */
+
 struct PolyNode
 {
     int coef;
@@ -191,7 +182,6 @@ private:
 
 PolyNode* Polynomial::av = nullptr;
 
-/* ---------- available-space list ---------- */
 PolyNode* Polynomial::GetNode()
 {
     PolyNode* x;
@@ -233,7 +223,6 @@ void Polynomial::FreeAvailable()
     }
 }
 
-/* ---------- 基本工具 ---------- */
 PolyNode* Polynomial::Attach(int c, int e, PolyNode* last)
 {
     PolyNode* x = GetNode();
@@ -434,9 +423,6 @@ float Polynomial::Evaluate(float x) const
     return result;
 }
 
-/* ============================================================
-   測試用 main
-   ============================================================ */
 static void ChainDemo()
 {
     Chain<int> c;
@@ -531,10 +517,7 @@ int main()
                 cout << "無效選項\n";
             }
         } while (choice != 0);
-    }                                   // A、B 在這裡解構，節點回到 available-space list
-    Polynomial::FreeAvailable();        // 最後真正釋放，避免記憶體洩漏
-    return 0;
-}
+    }                              
 ```
 
 ## 效能分析
