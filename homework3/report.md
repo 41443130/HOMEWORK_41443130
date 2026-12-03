@@ -11,10 +11,10 @@ Polynomial要用「有header node的環狀鏈結串列」存,每個節點有三�
 
 想法<br>
 1.ChainNode:一個節點,存data和link(指向下一個節點)<br>
-2.Chain:整條直線串列,只記住first(第一個節點)和last(最後一個節點)。有last的話InsertBack不用從頭走到尾,直接接在last後面,這個跟之前學的linked queue的push一樣<br>
-3.ChainIterator:用來走訪串列,裡面只有一個current指向目前的節點。要寫`*`(讀資料)、`++`(移到下一個)、`==`和`!=`(比較位置)。Begin()回傳指向first的迭代器,End()回傳current是nullptr的迭代器(最後一個節點的下一個位置),所以for迴圈`it != End()`剛好走完就停<br>
+2.Chain:整條直線串列,只記住first(第一個節點)和last(最後一個節點),有last的話InsertBack不用從頭走到尾,直接接在last後面,這個跟之前學的linked queue的push一樣<br>
+3.ChainIterator:用來走訪串列,裡面只有一個current指向目前的節點,要寫`*`(讀資料)、`++`(移到下一個)、`==`和`!=`(比較位置)。Begin()回傳指向first的迭代器,End()回傳current是nullptr的迭代器(最後一個節點的下一個位置),所以for迴圈`it != End()`剛好走完就停<br>
 4.Polynomial用環狀串列加header node。header node的exp設-1,空的多項式就是header自己指向自己,這樣空的、不空的處理方式一樣,不用特別判斷nullptr<br>
-5.available-space list:用一個static的av指標。GetNode()先看av有沒有現成的節點,有就拿來用,沒有才new。RetNode()把節點接回av的最前面。這樣節點可以重複使用,不用一直new和delete<br>
+5.available-space list:用一個static的av指標,GetNode()先看av有沒有現成的節點,有就拿來用,沒有才new。RetNode()把節點接回av的最前面。這樣節點可以重複使用,不用一直new和delete<br>
 6.operator>>:每讀一項就用AddTerm依指數由大到小插進去,相同指數就把係數加起來,加完變0就移除這一項。所以使用者亂序輸入或寫重複指數也沒問題<br>
 7.operator+和operator-:兩個多項式都排好了,用兩個指標一起走,比較目前的指數,大的先放進結果,指數一樣就係數相加(減法是b的係數變負號)加完是0就不放,減法和加法只差一個sign,所以共用一個Combine函式<br>
 8.operator*:A的每一項乘B的所有項放進temp(指數仍由大到小),再把temp加進result<br>
