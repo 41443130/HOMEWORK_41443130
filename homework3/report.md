@@ -414,7 +414,6 @@ Polynomial Polynomial::operator*(const Polynomial& b) const
     return result;
 }
 
-/* ---------- (i) 代入 x ---------- */
 float Polynomial::Evaluate(float x) const
 {
     float result = 0;
@@ -606,13 +605,13 @@ available-space list 目前有 3 個節點
 
 ## 申論及開發報告
 ### 為什麼用環狀串列加header node
-上一份作業用動態陣列,項目滿了要擴充兩倍、複製、釋放舊的。這次改用鏈結串列,新增一項只要接一個節點,不用搬資料。header node讓空的多項式也有一個節點,環狀的最後一個節點指回header,所以走訪的結束條件是`p != head`,空的、不空的都用同一個迴圈,不用另外判斷nullptr<br>
+上一份作業用動態陣列,項目滿了要擴充兩倍、複製、釋放舊的,這次改用鏈結串列,新增一項只要接一個節點,不用搬資料,header node讓空的多項式也有一個節點,環狀的最後一個節點指回header,所以走訪的結束條件是`p != head`,空的、不空的都用同一個迴圈,不用另外判斷nullptr<br>
 ### 為什麼用available-space list
-如果每次都new和delete,像A*B這種會一直產生又丟掉暫時多項式的運算,會一直跟系統要記憶體。用available-space list把不用的節點先存起來,下次要用直接拿,比較省。程式結束前再用FreeAvailable一次真的delete,避免記憶體洩漏<br>
+如果每次都new和delete像A*B這種會一直產生又丟掉暫時多項式的運算,會一直跟系統要記憶體。用available-space list把不用的節點先存起來,下次要用直接拿,比較省。程式結束前再用FreeAvailable一次真的delete,避免記憶體洩漏<br>
 ### 為什麼Chain要多存last
-一開始我只有寫first,InsertBack要從頭走到尾,後來想到之前學過linked queue有rear,所以多加了last,InsertBack就變O(1)。但是多一個指標就要小心每個會改串列的地方都要一起更新last,不然last會指到錯的地方<br>
+一開始我只有寫first,InsertBack要從頭走到尾後來想到之前學過linked queue有rear,所以多加了last,InsertBack就變O(1)。但是多一個指標就要小心每個會改串列的地方都要一起更新last,不然last會指到錯的地方<br>
 ### 迭代器
-迭代器讓使用者不用知道節點長怎樣,只要會`*it`和`++it`就能走過串列,資料還是在Chain裡面,private的first不用公開。End()是最後一個節點的「下一個」,也就是nullptr,這樣for迴圈走到最後一個再`++`就剛好等於End()會停<br>
+迭代器讓使用者不用知道節點長怎樣,只要會`*it`和`++it`就能走過串列,資料還是在Chain裡面,private的first不用公開,End()是最後一個節點的下一個也就是nullptr,這樣for迴圈走到最後一個再`++`就剛好等於End()會停<br>
 ### 陣列和鏈結串列比較
 |比較|動態陣列(上次)|環狀鏈結串列(這次)|
 |---|---|---|
@@ -624,5 +623,5 @@ available-space list 目前有 3 個節點
 ### 心得討論
 這次要寫的類別比上次多很多,而且一個接一個,Chain要用ChainNode、迭代器要用ChainNode、Polynomial又要用環狀串列,剛開始都亂亂的。我是先一個一個寫、每寫完一個就用main測試,才慢慢看懂,不然全部寫完才編譯錯誤一大堆。<br>
 指標的賦值我一開始常常寫反,後來發現「被改的放左邊,來源放右邊」,再畫圖看哪幾條箭頭變了,箭頭變幾條就寫幾行,就比較不會錯。像InsertBack空串列要first和last都指向新節點,不空就是`last->link = newNode; last = newNode;`,順序也不能反。<br>
-解構子要先把下一個節點記起來才能delete,不然delete之後就讀不到link了。另外一開始我把Chain想成環狀,後來才分清楚Chain是直線,環狀是Polynomial才有的。<br>
-operator>>我這次用AddTerm,所以不用先排序,但是輸入如果是由大到小會變成O(n^2),如果題目保證指數由大到小,其實可以直接用Attach接在最後面,會變O(n),這是之後可以改進的地方<br>
+解構子要先把下一個節點記起來才能delete,不然delete之後就讀不到link了,另外一開始我把Chain想成環狀,後來才分清楚Chain是直線,環狀是Polynomial才有的。<br>
+operator>>我這次用AddTerm,所以不用先排序,但是輸入如果是由大到小會變成O(n^2),如果題目保證指數由大到小其實可以直接用Attach接在最後面會變O(n),這是之後可以改進的地方<br>
