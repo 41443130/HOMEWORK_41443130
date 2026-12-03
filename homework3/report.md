@@ -157,26 +157,26 @@ class Polynomial
     friend istream& operator>>(istream& is, Polynomial& x);
     friend ostream& operator<<(ostream& os, const Polynomial& x);
 public:
-    Polynomial();                                  // 空多項式（只有 header node）
-    Polynomial(const Polynomial& a);               // (c) 複製建構子
-    ~Polynomial();                                 // (e) 解構子
+    Polynomial();// 空多項式（只有 header node）
+    Polynomial(const Polynomial& a);// (c) 複製建構子
+    ~Polynomial();// (e) 解構子
     const Polynomial& operator=(const Polynomial& a); // (d) 賦值
     Polynomial operator+(const Polynomial& b) const;  // (f)
     Polynomial operator-(const Polynomial& b) const;  // (g)
     Polynomial operator*(const Polynomial& b) const;  // (h)
-    float Evaluate(float x) const;                    // (i)
+    float Evaluate(float x) const;// (i)
 
-    static int AvailableCount();   // 目前 available-space list 有幾個節點（測試用）
-    static void FreeAvailable();   // 程式結束前真正 delete 掉 available-space list
+    static int AvailableCount();// 目前 available-space list 有幾個節點（測試用）
+    static void FreeAvailable();// 程式結束前真正 delete 掉 available-space list
 private:
-    PolyNode* head;                // header node（exp = -1），串列是環狀的
-    static PolyNode* av;           // available-space list
+    PolyNode* head;// header node（exp = -1），串列是環狀的
+    static PolyNode* av;// available-space list
 
-    static PolyNode* GetNode();            // 先從 av 拿，沒有才 new
-    static void RetNode(PolyNode* x);      // 還給 av
+    static PolyNode* GetNode();// 先從 av 拿，沒有才 new
+    static void RetNode(PolyNode* x);// 還給 av
     static PolyNode* Attach(int c, int e, PolyNode* last); // 接在 last 後面，回傳新的 last
-    void Clear();                          // 把所有項還給 av，只留 header
-    void AddTerm(int c, int e);            // 依指數由大到小插入一項（相同指數就合併）
+    void Clear(); // 把所有項還給 av，只留 header
+    void AddTerm(int c, int e);// 依指數由大到小插入一項（相同指數就合併）
     Polynomial Combine(const Polynomial& b, int sign) const; // this + sign * b
 };
 
@@ -228,7 +228,7 @@ PolyNode* Polynomial::Attach(int c, int e, PolyNode* last)
     PolyNode* x = GetNode();
     x->coef = c;
     x->exp = e;
-    x->link = last->link;   // last->link 本來就是 header，所以新節點也指回 header（環狀）
+    x->link = last->link;// last->link 本來就是 header，所以新節點也指回 header（環狀）
     last->link = x;
     return x;
 }
@@ -258,7 +258,7 @@ void Polynomial::AddTerm(int c, int e)
     if (cur != head && cur->exp == e)
     {
         cur->coef += c;
-        if (cur->coef == 0)          // 係數加到 0，這一項移除
+        if (cur->coef == 0)// 係數加到 0，這一項移除
         {
             prev->link = cur->link;
             RetNode(cur);
