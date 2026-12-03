@@ -4,9 +4,9 @@
 
 ## 解題說明
 問題描述<br>
-這次要自己做一條鏈結串列,再用它的概念做多項式。依序實作ChainNode、Chain、ChainIterator,最後是Polynomial。
-Polynomial要用「有header node的環狀鏈結串列」存,每個節點有三個資料:係數coef、指數exp、link。
-刪掉的節點不直接delete,要還給available-space list(可用空間串列)。
+這次要自己做一條鏈結串列,再用它的概念做多項式。依序實作ChainNode、Chain、ChainIterator,最後是Polynomial
+Polynomial要用「有header node的環狀鏈結串列」存,每個節點有三個資料:係數coef、指數exp、link
+刪掉的節點不直接delete,要還給available-space list(可用空間串列)
 題目要寫的函式有(a)>>(b)<<(c)複製建構子(d)指定運算子(e)解構子(f)加法(g)減法(h)乘法(i)Evaluate<br>
 
 想法<br>
@@ -16,7 +16,7 @@ Polynomial要用「有header node的環狀鏈結串列」存,每個節點有三�
 4.Polynomial用環狀串列加header node。header node的exp設-1,空的多項式就是header自己指向自己,這樣空的、不空的處理方式一樣,不用特別判斷nullptr<br>
 5.available-space list:用一個static的av指標。GetNode()先看av有沒有現成的節點,有就拿來用,沒有才new。RetNode()把節點接回av的最前面。這樣節點可以重複使用,不用一直new和delete<br>
 6.operator>>:每讀一項就用AddTerm依指數由大到小插進去,相同指數就把係數加起來,加完變0就移除這一項。所以使用者亂序輸入或寫重複指數也沒問題<br>
-7.operator+和operator-:兩個多項式都排好了,用兩個指標一起走,比較目前的指數,大的先放進結果,指數一樣就係數相加(減法是b的係數變負號),加完是0就不放。減法和加法只差一個sign,所以共用一個Combine函式<br>
+7.operator+和operator-:兩個多項式都排好了,用兩個指標一起走,比較目前的指數,大的先放進結果,指數一樣就係數相加(減法是b的係數變負號)加完是0就不放,減法和加法只差一個sign,所以共用一個Combine函式<br>
 8.operator*:A的每一項乘B的所有項放進temp(指數仍由大到小),再把temp加進result<br>
 9.Evaluate:每一項算coef*pow(x,exp)後加總<br>
 10.複製建構子、指定運算子、解構子:因為節點是動態配置的,預設的複製只會複製指標,兩個物件會指到同一批節點,結束時會重複釋放,所以要自己寫。三個要一起寫<br>
@@ -91,8 +91,8 @@ public:
         while (first != nullptr)
         {
             ChainNode<T>* next = first->link; // 先記住下一個
-            delete first;                     // 再刪
-            first = next;                     // 再往前
+            delete first;// 再刪
+            first = next;// 再往前
         }
     }
     // 禁止複製，避免兩條串列指到同一批節點而重複 delete
@@ -274,12 +274,11 @@ void Polynomial::AddTerm(int c, int e)
     }
 }
 
-/* ---------- (c)(d)(e) 三法則 ---------- */
 Polynomial::Polynomial()
 {
     head = GetNode();
     head->exp = -1;
-    head->link = head;               // 空的環狀串列：header 指向自己
+    head->link = head;// 空的環狀串列：header 指向自己
 }
 
 Polynomial::Polynomial(const Polynomial& a)
@@ -295,13 +294,13 @@ Polynomial::Polynomial(const Polynomial& a)
 Polynomial::~Polynomial()
 {
     Clear();
-    RetNode(head);                   // header 也還給 available-space list
+    RetNode(head);// header 也還給 available-space list
     head = nullptr;
 }
 
 const Polynomial& Polynomial::operator=(const Polynomial& a)
 {
-    if (this != &a)                  // 防止自己指定給自己
+    if (this != &a)// 防止自己指定給自己
     {
         Clear();
         PolyNode* last = head;
@@ -311,7 +310,6 @@ const Polynomial& Polynomial::operator=(const Polynomial& a)
     return *this;
 }
 
-/* ---------- (a)(b) 輸入與輸出 ---------- */
 istream& operator>>(istream& is, Polynomial& x)
 {
     int n;
@@ -321,7 +319,7 @@ istream& operator>>(istream& is, Polynomial& x)
     {
         int c, e;
         if (!(is >> c >> e)) break;
-        x.AddTerm(c, e);             // 就算輸入沒排好也能自動排序、合併
+        x.AddTerm(c, e);// 就算輸入沒排好也能自動排序、合併
     }
     return is;
 }
@@ -362,7 +360,6 @@ ostream& operator<<(ostream& os, const Polynomial& x)
     return os;
 }
 
-/* ---------- (f)(g) 加法、減法：兩個指標一起走，像合併排序串列 ---------- */
 Polynomial Polynomial::Combine(const Polynomial& b, int sign) const
 {
     Polynomial c;
@@ -399,7 +396,6 @@ Polynomial Polynomial::Combine(const Polynomial& b, int sign) const
 Polynomial Polynomial::operator+(const Polynomial& b) const { return Combine(b, 1); }
 Polynomial Polynomial::operator-(const Polynomial& b) const { return Combine(b, -1); }
 
-/* ---------- (h) 乘法：A 的每一項乘 B 的所有項得到一列 temp，再用加法累積 ---------- */
 Polynomial Polynomial::operator*(const Polynomial& b) const
 {
     Polynomial result;
